@@ -52,6 +52,7 @@ function reports(book,today){
 }
 function change(book,key,id,method,item,today){
   if(method==="DELETE"){
+    if(key==="borrowers" && book.borrowers.some(p=>p.id===id&&p.worker))throw Error("This worker is shared across modules.");
     if(key==="borrowers" && book.loans.some(l=>l.borrower_id===id)) throw Error("This borrower still has loans.");
     if(key==="loans" && book.repayments.some(r=>r.loan_id===id)) throw Error("Remove the related repayments first.");
     book[key]=book[key].filter(x=>x.id!==id);

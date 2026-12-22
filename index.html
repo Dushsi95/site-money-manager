@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Site Manager · v2</title>
-  <link rel="stylesheet" href="./styles.css?v=2" />
+  <link rel="stylesheet" href="./styles.css?v=4" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -37,6 +37,7 @@
           <button class="nav-btn" data-page="ledger">Money Ledger</button>
         </div>
         <button class="nav-btn" data-page="advance">Daily Advance</button>
+        <button class="nav-btn" data-page="workers">Worker Management</button>
         <div class="nav-label">Account</div>
         <button class="nav-btn" data-page="settings">Settings</button>
       </nav>
@@ -73,6 +74,20 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18M9 15h6M12 12v6"/></svg>
               <strong>Daily Advance</strong><span>Attendance, advances and daily PDF sheets</span><b>Open →</b>
             </button>
+            <button class="module-card" onclick="switchPage('workers')">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7M18 14q4 1 4 7"/></svg>
+              <strong>Worker Management</strong><span>Names, categories and contact details</span><b>Open directory →</b>
+            </button>
+          </div>
+        </section>
+        <section class="page" id="page-workers">
+          <div class="card">
+            <div class="row-between"><h3>Worker directory</h3><button class="btn btn-primary" onclick="editWorker()">+ Add worker</button></div>
+            <p class="muted">Workers are available in Daily Advance and Money Manager → Borrowers.</p>
+            <div class="worker-filters"><input id="worker-search" type="search" aria-label="Find workers" oninput="renderWorkers()" placeholder="Search workers or phone numbers">
+            <select id="worker-category" aria-label="Filter category" onchange="renderWorkers()"><option value="">All categories</option></select>
+            <button class="btn" onclick="loadWorkers()">Refresh</button><span class="muted" id="worker-count"></span></div>
+            <div class="table-wrap"><table><thead><tr><th>Worker</th><th>Category</th><th>Phone</th><th>Actions</th></tr></thead><tbody id="worker-list"></tbody></table></div>
           </div>
         </section>
         <section id="page-advance" class="page" aria-label="Daily Advance"><div id="advance-root"></div></section>
@@ -157,7 +172,7 @@
           <div class="split-grid">
             <div class="card table-wrap">
               <table>
-                <thead><tr><th>Name</th><th>Phone</th><th>Role</th><th class="right">Borrowed</th><th class="right">Repaid</th><th class="right">Outstanding</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Name</th><th>Phone</th><th>Category / Role</th><th class="right">Borrowed</th><th class="right">Repaid</th><th class="right">Outstanding</th><th>Actions</th></tr></thead>
                 <tbody id="borrowers-body"></tbody>
               </table>
             </div>
@@ -242,7 +257,7 @@
         <!-- Settings Page -->
         <section id="page-settings" class="page">
           <div id="team-admin" class="card hidden">
-            <h3>Users</h3><p class="muted">Members can view and edit the shared Money Manager ledger. Only the administrator can invite users.</p>
+            <h3>Users</h3><p class="muted">Members can view and edit the shared ledger, worker directory and daily advance sheets. Only the administrator can invite users.</p>
             <form id="invite-form" class="form-stack">
               <label>Full name<input id="invite-name" required maxlength="60" autocomplete="off"></label>
               <label>Email address<input type="email" id="invite-email" required maxlength="254" autocomplete="off"></label>
@@ -684,7 +699,7 @@
       <strong>Attendance Sheet</strong>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-sm" id="btnClearAmounts">Clear Day's Advances &amp; Times</button>
-        <button class="btn btn-sm btn-primary" id="btnAddCategory">+ Add Category</button>
+        <button class="btn btn-sm btn-primary" id="pick-workers">+ Add workers</button><button class="btn btn-sm" id="btnAddCategory">+ Add Category</button>
       </div>
     </div>
 
@@ -730,6 +745,6 @@
   <!-- Floating Toast -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./ledger.js"></script><script src="./cloud.js?v=3"></script><script src="./advance.js?v=3"></script><script src="./app.js?v=3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./ledger.js?v=4"></script><script src="./cloud.js?v=4"></script><script src="./advance.js?v=4"></script><script src="./workers.js?v=4"></script><script src="./app.js?v=4"></script>
 </body>
 </html>

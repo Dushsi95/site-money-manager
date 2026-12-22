@@ -55,6 +55,25 @@ function mountAdvances(root,row){
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function currentRoster(roster,people){
+    const groups=[];
+    const included=new Set();
+    for(const section of roster){
+      section.people.forEach((name,i)=>{
+        const id=section.workerIds?.[i];
+        const worker=id&&people.find(p=>p.worker&&p.id===id);
+        if(worker&&included.has(id))return;
+        if(worker)included.add(id);
+        const title=worker?worker.role:section.title;
+        let group=groups.find(g=>g.title===title);
+        if(!group){group={title,people:[],workerIds:[]};groups.push(group)}
+        group.people.push(worker?worker.name:name);
+        group.workerIds.push(id||null);
+      });
+      if(!section.people.length)groups.push(section);
+    }
+    return groups;
+  }
   function buildBlankSheet(advanceDateIso, site, roster) {
     return {
       site: site || '',
@@ -62,7 +81,7 @@ function mountAdvances(root,row){
       advanceDate: advanceDateIso,
       sections: (roster || []).map((sec) => ({
         title: sec.title,
-        rows: sec.people.map((name) => ({ name, adv: '', on: '', off: '', rem: '' })),
+        rows: sec.people.map((name,i) => ({ name, workerId:sec.workerIds?.[i]||null, adv: '', on: '', off: '', rem: '' })),
       })),
     };
   }
@@ -206,7 +225,7 @@ function mountAdvances(root,row){
       const row=sheetBody.insertRow(),cell=row.insertCell();
       cell.colSpan=7;
       cell.style.cssText="text-align:center;padding:28px";
-      cell.textContent="Select + Add Category to start your attendance sheet.";
+      cell.textContent="Select + Add workers to start your attendance sheet.";
     }
     sheet.sections.forEach((sec, sIdx) => {
       // Section header row
@@ -230,7 +249,7 @@ function mountAdvances(root,row){
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td style="text-align:center; font-weight:600; color:#475569;">${String(rIdx + 1).padStart(2, '0')}</td>
-          <td><input type="text" class="cell-input" value="${escapeAttr(row.name)}" placeholder="Name" data-s="${sIdx}" data-r="${rIdx}" data-f="name"></td>
+          <td><input type="text" class="cell-input" ${row.workerId?'readonly title="Linked worker"':""} value="${escapeAttr(row.name)}" placeholder="Name" data-s="${sIdx}" data-r="${rIdx}" data-f="name"></td>
           <td><input type="text" class="cell-input cell-num" value="${escapeAttr(row.adv)}" placeholder="0.00" data-s="${sIdx}" data-r="${rIdx}" data-f="adv"></td>
           <td><input type="text" class="cell-input cell-center" value="${escapeAttr(row.on)}" placeholder="08.00" data-s="${sIdx}" data-r="${rIdx}" data-f="on"></td>
           <td><input type="text" class="cell-input cell-center" value="${escapeAttr(row.off)}" placeholder="17.00" data-s="${sIdx}" data-r="${rIdx}" data-f="off"></td>
@@ -287,6 +306,33 @@ function mountAdvances(root,row){
     root.getElementById('kpiWithAdvance').textContent = withAdvance;
   }
 
+  root.getElementById("pick-workers").onclick=async()=>{
+    const sheet=currentSheet();
+    const workers=(await api("/api/borrowers")).filter(p=>p.worker);
+    if(sheet!==currentSheet())return;
+    const existing=new Set(sheet.sections.flatMap(s=>s.rows.map(r=>r.workerId)).filter(Boolean));
+    pickWorkers(workers,existing,selected=>{
+      if(sheet!==currentSheet())return showToast("Sheet changed. Select workers again.",true);
+      for(const worker of selected){
+        if(existing.has(worker.id))continue;
+        const same=sheet.sections.flatMap(s=>s.rows).filter(r=>!r.workerId&&normalized(r.name)===normalized(worker.name));
+        if(same.length===1&&confirm("Link the existing row for "+worker.name+" and keep its amounts and times?")){
+          same[0].workerId=worker.id;
+          continue;
+        }
+        let section=sheet.sections.find(s=>normalized(s.title)===normalized(worker.role));
+        if(!section){section={title:worker.role,rows:[]};sheet.sections.push(section)}
+        const blank=section.rows.find(r=>!r.workerId&&!r.name&&!r.adv&&!r.on&&!r.off&&!r.rem);
+        const row=blank||{adv:"",on:"",off:"",rem:""};
+        row.name=worker.name;
+        row.workerId=worker.id;
+        if(!blank)section.rows.push(row);
+      }
+      persistState();
+      renderAll();
+      flush();
+    });
+  };
   // Event listeners
   siteInput.addEventListener('input', (e) => {
     currentSheet().site = e.target.value;
@@ -404,13 +450,14 @@ function mountAdvances(root,row){
     state.roster = sheet.sections.map((sec) => ({
       title: sec.title,
       people: sec.rows.map((r) => r.name),
+      workerIds: sec.rows.map(r=>r.workerId||null),
     }));
     state.site = sheet.site;
     persistState();
     flush();
   });
 
-  root.getElementById('btnNewSheet').addEventListener('click', () => {
+  root.getElementById('btnNewSheet').addEventListener('click', async () => {
     const suggested = todayISO();
     const dateStr = prompt('Enter Advance Date for the new sheet (YYYY-MM-DD):', suggested);
     if (!dateStr) return;
@@ -420,12 +467,20 @@ function mountAdvances(root,row){
     }
     const key = dateStr.trim();
     if (!Number.isFinite(Date.parse(key)) || new Date(key).toISOString().slice(0,10)!==key) return alert("Enter a valid date.");
+    let roster=state.roster;
+    if((draft||!state.records[key])&&roster.some(s=>s.workerIds?.some(Boolean))){
+      const sheet=currentSheet();
+      const people=await api("/api/borrowers");
+      if(sheet!==currentSheet())return;
+      roster=currentRoster(roster,people);
+      if(draft&&key===state.activeKey)state.records[key]=buildBlankSheet(key,state.site,roster);
+    }
     if(draft && key!==state.activeKey)delete state.records[state.activeKey];
     if (state.records[key]) {
       state.activeKey = key;
       if(!draft){renderAll();return;}
     } else {
-      state.records[key] = buildBlankSheet(key, state.site || currentSheet()?.site, state.roster);
+      state.records[key] = buildBlankSheet(key, state.site || currentSheet()?.site, roster);
       state.activeKey = key;
     }
     persistState();

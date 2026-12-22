@@ -55,6 +55,7 @@ document.getElementById("menu-toggle").addEventListener("click", () => {
 });
 
 function switchPage(page) {
+  if(page==="workers")loadWorkers();
   if(page==="advance") openAdvances();
   const money=["dashboard","borrowers","loans","ledger"].includes(page);
   byId("money-pages").classList.toggle("hidden",!money);
@@ -64,7 +65,7 @@ function switchPage(page) {
   document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${page}`));
   const titles = {
-    home:"Home", advance:"Daily Advance", dashboard:"Money Manager",
+    home:"Home", workers:"Worker Management", advance:"Daily Advance", dashboard:"Money Manager",
     borrowers: "Borrowers",
     loans: "Loans & Repayments",
     ledger: "Money Ledger",
@@ -219,7 +220,7 @@ async function loadBorrowers() {
   state.borrowers = await api(`/api/borrowers?search=${encodeURIComponent(q)}`);
   document.getElementById("borrowers-body").innerHTML = state.borrowers.map((b) => `
     <tr class="${b.id === state.selectedBorrowerId ? 'selected' : ''}" onclick="selectBorrower(${b.id})">
-      <td><strong>${escapeHtml(b.name)}</strong></td>
+      <td><strong>${escapeHtml(b.name)}</strong> ${b.worker?'<span class="pill pill-info">Worker</span>':""}</td>
       <td>${escapeHtml(b.phone || "")}</td>
       <td>${escapeHtml(b.role || "")}</td>
       <td class="right">${fmt(b.total_borrowed)}</td>
@@ -227,7 +228,7 @@ async function loadBorrowers() {
       <td class="right">${fmt(b.outstanding_balance)}</td>
       <td>
         <button class="btn btn-sm" onclick="event.stopPropagation(); openBorrowerModal(${b.id})">Edit</button>
-        <button class="btn btn-sm btn-danger" onclick="event.stopPropagation(); deleteBorrower(${b.id})">Del</button>
+        ${b.worker?"":`<button class="btn btn-sm" onclick="event.stopPropagation();editWorker(${b.id})">Link as worker</button><button class="btn btn-sm btn-danger" onclick="event.stopPropagation();deleteBorrower(${b.id})">Del</button>`}
       </td>
     </tr>
   `).join("") || `<tr><td colspan="7" class="muted">No borrowers found.</td></tr>`;
@@ -405,6 +406,7 @@ function closeModal() {
 }
 
 function openBorrowerModal(id = null) {
+  if(state.borrowers.find(p=>p.id===id)?.worker)return editWorker(id);
   const b = id ? state.borrowers.find((x) => x.id === id) : null;
   openModal(b ? "Edit Borrower" : "Add Borrower", `
     <form id="m-borrower" class="form-stack">

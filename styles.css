@@ -271,3 +271,15 @@ input, select, textarea {
 .topbar-right{flex-wrap:wrap}
 .content{padding:12px}
 }
+
+@media(min-width:1100px){.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.worker-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+.worker-filters input{flex:1;min-width:180px}
+.worker-filters select{width:auto;max-width:100%}
+#worker-list td:last-child{white-space:nowrap}
+.modal-card{max-height:90dvh;overflow-y:auto}
+#pick-list{max-height:37dvh;overflow:auto}
+.form-stack label.pick-row{display:flex;flex-direction:row;align-items:center;gap:12px;padding:10px 6px;font-size:14px;cursor:pointer;color:var(--text);border-bottom:1px solid var(--border)}
+.pick-row input{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent)}
+.pick-row:has(:disabled){opacity:.65}
+.pick-row:has(:checked){background:var(--accent-soft)}
