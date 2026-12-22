@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Site Money Manager — Web</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Login Overlay -->
+  <div id="login-screen" class="login-screen">
+    <div class="card login-card">
+      <div class="brandmark">SM</div><h2>Site Money Manager</h2><p class="muted">Sign in to your shared lending ledger.</p><form id="login-form"><input type="email" autocomplete="username" id="login-username" placeholder="Email address" required />
+        <input type="password" id="login-password" autocomplete="current-password" placeholder="Password" required />
+        <button type="submit" class="btn btn-primary full-width">Sign In</button>
+      </form>
+      <div id="login-error" class="error-text"></div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-title">Site Money Manager</div>
+        <div class="brand-sub">Cloud Web Dashboard</div>
+      </div>
+      <nav class="nav-list">
+        <button class="nav-btn active" data-page="dashboard">📊 Dashboard</button>
+        <button class="nav-btn" data-page="borrowers">👥 Borrowers</button>
+        <button class="nav-btn" data-page="loans">💸 Loans & Repayments</button>
+        <button class="nav-btn" data-page="ledger">📒 Money Ledger</button>
+        <button class="nav-btn" data-page="settings">⚙️ Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="cash-pill" id="sidebar-cash">Cash: Rs. 0.00</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menu-toggle" class="btn icon-btn">☰</button>
+          <span id="page-title" class="topbar-title">Site Overview</span>
+        </div>
+        <div class="topbar-right">
+          <span id="user-badge" class="pill pill-info hidden">👤 User</span>
+          <span id="sync-badge" class="pill pill-neutral">💾 LOCAL DB</span>
+          <span id="low-cash-badge" class="pill pill-danger hidden">LOW CASH</span>
+          <button id="theme-toggle" class="btn">🌙 Dark</button>
+          <button id="logout-btn" class="btn hidden">Logout</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Dashboard Page -->
+        <section id="page-dashboard" class="page active">
+          <div class="page-actions">
+            <button class="btn" onclick="openCapitalModal('capital_in')">+ Add Capital</button>
+            <button class="btn btn-primary" onclick="openLoanModal()">+ Give Loan</button>
+            <button class="btn btn-success" onclick="openRepayModal()">+ Record Repayment</button>
+          </div>
+
+          <div class="hero-grid">
+            <div class="card hero-card">
+              <div class="row-between">
+                <span class="eyebrow">AVAILABLE SITE CASH</span>
+                <span id="hero-status-pill" class="pill pill-success">HEALTHY</span>
+              </div>
+              <div id="hero-cash-val" class="hero-value">Rs. 0.00</div>
+              <div id="hero-cash-sub" class="muted">Capital In: Rs. 0.00 • Capital Out: Rs. 0.00</div>
+            </div>
+
+            <div class="card hero-card">
+              <div class="row-between">
+                <span><strong>Repayment Recovery Rate</strong></span>
+                <strong id="recovery-pct">0%</strong>
+              </div>
+              <div class="progress-track"><div id="recovery-bar" class="progress-fill"></div></div>
+              <div class="row-between" style="margin-top: 12px;">
+                <span><strong>Outstanding Split (Dushyantha vs Hiruni)</strong></span>
+                <span id="split-val" class="muted">D: Rs. 0 | H: Rs. 0</span>
+              </div>
+              <div class="progress-track"><div id="lender-bar" class="progress-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card kpi-card"><div class="muted">Total Outstanding</div><div id="kpi-outstanding" class="kpi-val">Rs. 0.00</div><div id="kpi-outstanding-sub" class="muted">0 active</div></div>
+            <div class="card kpi-card"><div class="muted">Total Lent</div><div id="kpi-lent" class="kpi-val">Rs. 0.00</div><div id="kpi-lent-sub" class="muted">0 borrowers</div></div>
+            <div class="card kpi-card"><div class="muted">Total Repaid</div><div id="kpi-repaid" class="kpi-val">Rs. 0.00</div><div id="kpi-repaid-sub" class="muted">0 settled</div></div>
+            <div class="card kpi-card"><div class="muted">Overdue Amount</div><div id="kpi-overdue" class="kpi-val text-danger">Rs. 0.00</div><div id="kpi-overdue-sub" class="muted">0 overdue</div></div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card">
+              <h3>Monthly Cashflow</h3>
+              <p class="muted">Lent Out vs. Repaid (Last 6 Months)</p>
+              <div class="chart-wrap"><canvas id="cashflow-chart"></canvas></div>
+            </div>
+            <div class="card">
+              <h3>Top Outstanding Borrowers</h3>
+              <p class="muted">Highest open balances</p>
+              <div class="chart-wrap"><canvas id="borrowers-chart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Needs Attention — Overdue & Active Loans</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Borrower</th><th>Lent By</th><th>Due Date</th><th class="right">Remaining</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="dash-urgent-body"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Recent Money Movement</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Date</th><th>Type</th><th>Person / Source</th><th class="right">Amount</th><th class="right">Balance</th></tr></thead>
+                <tbody id="dash-recent-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Borrowers Page -->
+        <section id="page-borrowers" class="page">
+          <div class="toolbar">
+            <input type="text" id="borrower-search" placeholder="Search name, phone, or role..." oninput="loadBorrowers()" />
+            <button class="btn btn-primary" onclick="openBorrowerModal()">+ Add Borrower</button>
+          </div>
+          <div class="split-grid">
+            <div class="card table-wrap">
+              <table>
+                <thead><tr><th>Name</th><th>Phone</th><th>Role</th><th class="right">Borrowed</th><th class="right">Repaid</th><th class="right">Outstanding</th><th>Actions</th></tr></thead>
+                <tbody id="borrowers-body"></tbody>
+              </table>
+            </div>
+            <div class="card" id="borrower-detail">
+              <h3 id="bd-name">Select a Borrower</h3>
+              <p id="bd-meta" class="muted">Click any borrower row to inspect loans and copy statement.</p>
+              <p id="bd-summary"></p>
+              <div class="row-gap">
+                <button class="btn" onclick="copyBorrowerStatement()">Copy Statement</button>
+                <button class="btn btn-primary" onclick="giveLoanToSelected()">+ Give Loan</button>
+                <button class="btn btn-success" onclick="repaySelectedBorrower()">+ Repay</button>
+              </div>
+              <div class="table-wrap" style="margin-top: 12px;">
+                <table>
+                  <thead><tr><th>Date</th><th>Lent By</th><th class="right">Amount</th><th class="right">Remaining</th><th>Status</th></tr></thead>
+                  <tbody id="bd-loans-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Loans Page -->
+        <section id="page-loans" class="page">
+          <div class="toolbar">
+            <input type="text" id="loan-search" placeholder="Search borrower or notes..." oninput="loadLoans()" />
+            <select id="loan-lender-filter" onchange="loadLoans()">
+              <option value="All">All Lenders</option>
+              <option value="Dushyantha">Dushyantha</option>
+              <option value="Hiruni">Hiruni</option>
+            </select>
+            <select id="loan-status-filter" onchange="loadLoans()">
+              <option value="All">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Partially Paid">Partially Paid</option>
+              <option value="Overdue">Overdue</option>
+              <option value="Settled">Settled</option>
+            </select>
+            <a class="btn" role="button" href="#" onclick="downloadCsv('loans');return false">Export CSV</a>
+            <button class="btn btn-primary" onclick="openLoanModal()">+ Give Loan</button>
+            <button class="btn btn-success" onclick="openRepayModal()">+ Record Repayment</button>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Borrower</th><th>Lent By</th><th>Date</th><th>Due</th><th class="right">Amount</th><th class="right">Repaid</th><th class="right">Remaining</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="loans-body"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h3>Repayments History</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Date</th><th>Borrower</th><th>Loan #</th><th>Method</th><th class="right">Amount</th><th>Action</th></tr></thead>
+                <tbody id="repayments-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ledger Page -->
+        <section id="page-ledger" class="page">
+          <div class="toolbar">
+            <select id="ledger-type-filter" onchange="loadLedger()">
+              <option value="All">All Types</option>
+              <option value="Capital In">Capital In</option>
+              <option value="Capital Out">Capital Out</option>
+              <option value="Loan Given">Loan Given</option>
+              <option value="Repayment">Repayment</option>
+            </select>
+            <a class="btn" role="button" href="#" onclick="downloadCsv('ledger');return false">Export CSV</a>
+            <button class="btn btn-success" onclick="openCapitalModal('capital_in')">+ Capital In</button>
+            <button class="btn btn-danger" onclick="openCapitalModal('capital_out')">- Capital Out</button>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Type</th><th>Person / Source</th><th class="right">Amount</th><th class="right">Running Balance</th><th>Notes</th></tr></thead>
+              <tbody id="ledger-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Settings Page -->
+        <section id="page-settings" class="page">
+          <div class="settings-grid">
+            <div class="card">
+              <h3>General Preferences</h3>
+              <form id="settings-form" class="form-stack">
+                <label>Currency Symbol <input type="text" id="set-currency" required /></label>
+                <label>Theme
+                  <select id="set-theme">
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                  </select>
+                </label>
+                <label>Low Cash Alert Threshold <input type="number" step="0.01" id="set-threshold" required /></label>
+                <button type="submit" class="btn btn-primary">Save Settings</button>
+              </form>
+            </div>
+            <div class="card">
+              <h3>🔒 Change My Password</h3>
+              <p class="muted">Update your personal login password (min 8 characters).</p>
+              <form id="password-form" class="form-stack">
+                <label>Current Password <input type="password" id="pw-current" required /></label>
+                <label>New Password <input type="password" id="pw-new" minlength="8" required /></label>
+                <button type="submit" class="btn btn-primary">Change Password</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="card modal-card">
+      <div class="row-between">
+        <h3 id="modal-title">Modal</h3>
+        <button class="btn icon-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Floating Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./ledger.js"></script><script src="./cloud.js"></script><script src="./app.js"></script>
+</body>
+</html>
