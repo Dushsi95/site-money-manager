@@ -735,7 +735,7 @@ function mountAdvances(root,row){
     const safeSite = (sheet.site || 'Attendance_Sheet').replace(/[^a-z0-9]+/gi, '_');
     const datePart = sheet.advanceDate || state.activeKey;
     a.href = url;
-    a.download = `Attendance_Sheet_${safeSite}_${datePart}.pdf`;
+    a.download = `Daily Advance_Sheet_${safeSite}_${datePart}.pdf`;
     document.body.appendChild(a);
     a.click();
     a.remove();
