@@ -124,7 +124,7 @@ byId("login-form").onsubmit=async e=>{
     await start(data.user);
   }catch(err){byId("login-error").textContent=err.message}
 };
-byId("logout-btn").onclick=async()=>{try{await db.auth.signOut({scope:"local"})}finally{try{sessionStore.removeItem(sessionKey)}finally{location.replace(location.pathname)}}};
+byId("logout-btn").onclick=async()=>{if(window.flushAdvances && !(await window.flushAdvances()) && !confirm("Unsaved daily advances will be lost. Sign out anyway?"))return;try{await db.auth.signOut({scope:"local"})}finally{try{sessionStore.removeItem(sessionKey)}finally{location.replace(location.pathname)}}};
 async function initializeSession(){
   try{
     const {data,error}=await db.auth.getSession();

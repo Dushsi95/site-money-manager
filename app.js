@@ -55,6 +55,7 @@ document.getElementById("menu-toggle").addEventListener("click", () => {
 });
 
 function switchPage(page) {
+  if(page==="advance") openAdvances();
   const money=["dashboard","borrowers","loans","ledger"].includes(page);
   byId("money-pages").classList.toggle("hidden",!money);
   byId("money-nav").classList.toggle("selected",money);
