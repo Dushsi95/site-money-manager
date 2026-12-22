@@ -55,10 +55,15 @@ document.getElementById("menu-toggle").addEventListener("click", () => {
 });
 
 function switchPage(page) {
+  const money=["dashboard","borrowers","loans","ledger"].includes(page);
+  byId("money-pages").classList.toggle("hidden",!money);
+  byId("money-nav").classList.toggle("selected",money);
+  byId("app-shell").classList.toggle("in-money",money);
+  if(page==="settings" && state.admin) loadTeam();
   document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${page}`));
   const titles = {
-    dashboard: "Site Overview",
+    home:"Home", advance:"Daily Advance", dashboard:"Money Manager",
     borrowers: "Borrowers",
     loans: "Loans & Repayments",
     ledger: "Money Ledger",
@@ -547,4 +552,41 @@ function refreshActivePage() {
 }
 
 
+
+async function loadTeam(){
+  const list=byId("team-list");
+  const {data,error}=await db.rpc("site_team");
+  if(error){list.textContent=error.message;return}
+  list.replaceChildren();
+  for(const user of data){
+    const row=document.createElement("div");
+    for(const value of [user.display_name,user.email,user.is_admin?"Admin":"Member",user.active?"Active":"Invited"]){
+      const field=document.createElement("span");
+      field.textContent=value;
+      row.append(field);
+    }
+    list.append(row);
+  }
+}
+byId("invite-form").onsubmit=async event=>{
+  event.preventDefault();
+  if(!state.admin)return;
+  const form=event.currentTarget,button=form.querySelector("button"),result=byId("invite-result");
+  const name=byId("invite-name").value.trim(),email=byId("invite-email").value.trim();
+  if(!name){result.textContent="Enter the person's name.";return}
+  if(!confirm("Invite "+email+" to view and edit this site's financial records?"))return;
+  button.disabled=true;
+  result.textContent="Sending invitation…";
+  try{
+    const {data,error}=await db.functions.invoke("invite-site-user",{body:{name,email}});
+    if(error){
+      const info=await error.context?.json?.().catch(()=>null);
+      throw Error(info?.message||error.message);
+    }
+    result.textContent=data.message+" "+email;
+    form.reset();
+    await loadTeam();
+  }catch(err){result.textContent=err.message}
+  finally{button.disabled=false}
+};
 initializeSession();

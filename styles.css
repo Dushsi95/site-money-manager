@@ -233,3 +233,41 @@ input, select, textarea {
 .login-card input,.login-card button{min-height:46px;font-size:16px}
 .login-card form{margin-top:24px}
 .login-card .error-text{margin-top:12px}
+
+.sidebar{overflow-y:auto}
+.brand-title{font-size:20px;letter-spacing:-.6px}
+.brand-sub{margin-top:5px}
+.nav-label{font-size:10px;font-weight:700;letter-spacing:1.6px;color:#94a3b8;text-transform:uppercase;margin:22px 12px 5px}
+.module-nav{display:flex;justify-content:space-between;color:#cbd5e1;background:none;border:0;font-size:13px;padding:10px 12px;cursor:pointer;border-radius:8px}
+.module-nav:hover,.module-nav.selected{background:#1e293b;color:white}
+.module-nav.selected span{transform:rotate(90deg)}
+#money-pages{display:grid;border-left:1px solid #334155;margin-left:16px;padding-left:8px;gap:3px}
+#money-pages .nav-btn{font-size:12px}
+.app-shell:not(.in-money) :is(.sidebar-footer,#sync-badge,#low-cash-badge){display:none}
+#page-home{width:100%;max-width:1050px;margin:12px auto}
+.welcome{background:linear-gradient(115deg,#122744,#164d66);color:white;border-radius:18px;padding:clamp(24px,5vw,56px)}
+.welcome small{font-size:11px;font-weight:700;letter-spacing:2px;color:#99e5df}
+.welcome h1{font-size:clamp(26px,4vw,42px);letter-spacing:-1px;margin:16px 0 6px;overflow-wrap:anywhere}
+.welcome p{color:#daeafa;margin:0}
+.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.module-card{display:grid;text-align:left;padding:26px;gap:10px;background:var(--bg-card);border:1px solid var(--border);color:var(--text);cursor:pointer;border-radius:16px;font:inherit;grid-template-rows:auto auto 1fr auto}
+.module-card:hover{border-color:var(--accent);box-shadow:0 6px 14px #11335510}
+.module-card svg{width:46px;padding:10px;background:var(--accent-soft);stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;border-radius:12px;margin-bottom:12px}
+.module-card:last-child svg{background:#d9f6f1;stroke:#08796e}
+.module-card strong{font-size:20px}
+.module-card span{color:var(--muted);font-size:14px;line-height:1.5}
+.module-card b{color:var(--accent);font-size:13px;margin-top:20px}
+#team-admin{max-width:960px}
+#invite-form{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;margin:18px 0}
+#invite-form input{min-width:0}
+#invite-result{font-size:14px;overflow-wrap:anywhere;margin-bottom:10px}
+#team-list>div{display:grid;grid-template-columns:1fr 2fr 80px 75px;gap:8px;padding:14px 0;border-top:1px solid var(--border);font-size:13px;overflow-wrap:anywhere}
+#team-list span:first-child{font-weight:700}
+@media(max-width:760px){
+.module-grid,#invite-form{grid-template-columns:1fr}
+#team-list>div{grid-template-columns:1fr auto}
+#team-list span:nth-child(2){grid-column:1;grid-row:2}
+.topbar{height:auto;min-height:54px;flex-wrap:wrap;gap:8px;padding:10px}
+.topbar-right{flex-wrap:wrap}
+.content{padding:12px}
+}

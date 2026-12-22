@@ -99,11 +99,20 @@ async function start(user){
   if(error) throw error;
   if(!data) throw Error("This email is not authorized for this ledger.");
   state.currentUser=data;
-  updateUserHeader(data);
+  const admin=await db.rpc("site_admin");
+  state.admin=!admin.error && admin.data===true;
+  byId("team-admin").classList.toggle("hidden",!state.admin);
+  byId("greeting").textContent="Welcome, "+data;
+  updateUserHeader(data+(state.admin?" · Admin":""));
+  const prefs=await api("/api/settings");
+  state.currency=prefs.currency_symbol;
+  state.threshold=prefs.low_cash_threshold;
+  applyTheme(prefs.theme);
+  switchPage("home");
   byId("login-password").value="";
   byId("app-shell").classList.remove("hidden");
   byId("login-screen").classList.add("hidden");
-  await loadDashboard();
+
 }
 byId("login-form").onsubmit=async e=>{
   e.preventDefault();
