@@ -1,5 +1,38 @@
+const sessionKey="site-money-manager-auth-v1";
+const passwordSetup=["invite","recovery"].includes(new URLSearchParams(location.hash.slice(1)).get("type"));
+const remember=document.createElement("input");
+remember.type="checkbox";
+remember.id="stay-signed-in";
+remember.style.cssText="width:18px;height:18px;min-height:18px;margin:0;accent-color:#2563eb";
+const rememberLabel=document.createElement("label");
+rememberLabel.style.cssText="display:flex;align-items:center;gap:9px;font-size:14px;cursor:pointer";
+rememberLabel.append(remember,"Stay signed in on this device");
+document.getElementById("login-password").after(rememberLabel);
+
+// The default session stays in memory, including while accepting an invitation.
+const temporary=new Map();
+let persistent=false;
+try { persistent=!passwordSetup && !!localStorage.getItem(sessionKey); } catch {}
+const sessionStore={
+  getItem(key){return persistent?localStorage.getItem(key):temporary.get(key)??null},
+  setItem(key,value){
+    if(persistent) localStorage.setItem(key,value);
+    else temporary.set(key,value);
+  },
+  removeItem(key){
+    temporary.delete(key);
+    if(persistent) localStorage.removeItem(key);
+  }
+};
+function chooseStorage(){
+  if(remember.checked){
+    localStorage.setItem(sessionKey+"-check","1");
+    localStorage.removeItem(sessionKey+"-check");
+  }
+  persistent=remember.checked;
+}
 const db = supabase.createClient("https://whjgmfobegiflwygwija.supabase.co","sb_publishable_7Q4ygYIQQlGA05JjAyK3Xw_xjvHaG6X",{
-  auth:{persistSession:false, detectSessionInUrl:true}
+  auth:{persistSession:true, storage:sessionStore, storageKey:sessionKey, autoRefreshToken:true, detectSessionInUrl:true}
 });
 let revision=-1, busy=false, member;
 const byId=id=>document.getElementById(id);
@@ -67,7 +100,6 @@ async function start(user){
   if(!data) throw Error("This email is not authorized for this ledger.");
   state.currentUser=data;
   updateUserHeader(data);
-  await loadDashboard();
   byId("login-password").value="";
   byId("app-shell").classList.remove("hidden");
   byId("login-screen").classList.add("hidden");
@@ -77,17 +109,22 @@ byId("login-form").onsubmit=async e=>{
   e.preventDefault();
   byId("login-error").textContent="Signing in…";
   try{
+    chooseStorage();
     const {data,error}=await db.auth.signInWithPassword({email:byId("login-username").value.trim(),password:byId("login-password").value});
     if(error) throw error;
     await start(data.user);
   }catch(err){byId("login-error").textContent=err.message}
 };
-byId("logout-btn").onclick=async()=>{try{await db.auth.signOut({scope:"local"})}finally{location.replace(location.pathname)}};
+byId("logout-btn").onclick=async()=>{try{await db.auth.signOut({scope:"local"})}finally{try{sessionStore.removeItem(sessionKey)}finally{location.replace(location.pathname)}}};
 async function initializeSession(){
   try{
     const {data,error}=await db.auth.getSession();
     if(error) throw error;
-    if(!data.session) return;
+    if(!data.session){persistent=false;return;}
+    if(!passwordSetup){
+      remember.checked=true;
+      return await start(data.session.user);
+    }
     history.replaceState(null,"",location.pathname);
     byId("login-username").value=data.session.user.email;
     byId("login-username").readOnly=true;
@@ -100,9 +137,13 @@ async function initializeSession(){
       try{
         const result=await db.auth.updateUser({password:byId("login-password").value});
         if(result.error) throw result.error;
+        const saved=temporary.get(sessionKey);
+        chooseStorage();
+        if(persistent && saved) sessionStore.setItem(sessionKey,saved);
         await start(result.data.user);
       }catch(err){byId("login-error").textContent=err.message}
     };
   }catch(err){byId("login-error").textContent=err.message}
 }
+
 
