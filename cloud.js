@@ -11,25 +11,73 @@ document.getElementById("login-password").after(rememberLabel);
 
 // The default session stays in memory, including while accepting an invitation.
 const temporary=new Map();
-let persistent=false;
-try { persistent=!passwordSetup && !!localStorage.getItem(sessionKey); } catch {}
+let persistent=!passwordSetup;
+async function deviceStorage(){
+  try{
+    const store=window.localStorage;
+    if(store){
+      const key=sessionKey+"-check";
+      store.setItem(key,"1");
+      const ok=store.getItem(key)==="1";
+      store.removeItem(key);
+      if(ok)return store;
+    }
+  }catch{}
+  // Android WebViewer may disable DOM storage independently of IndexedDB.
+  return new Promise(resolve=>{
+    const request=window.indexedDB.open("site-manager-auth",1);
+    request.onupgradeneeded=()=>request.result.createObjectStore("session");
+    request.onerror=request.onblocked=()=>resolve(null);
+    request.onsuccess=()=>{
+      const connection=request.result;
+      function run(method,...args){
+        return new Promise((done,fail)=>{
+          const tx=connection.transaction("session",method==="get"?"readonly":"readwrite");
+          const op=tx.objectStore("session")[method](...args);
+          tx.oncomplete=()=>done(op.result??null);
+          tx.onabort=()=>fail(tx.error);
+        });
+      }
+      resolve({getItem:k=>run("get",k),setItem:(k,v)=>run("put",v,k),removeItem:k=>run("delete",k)});
+    };
+  });
+}
+const device=deviceStorage().catch(()=>null);
+function memoryOnly(){
+  persistent=false;
+  remember.checked=false;
+  remember.disabled=true;
+  rememberLabel.textContent="Device storage unavailable. Sign-in lasts until the app closes.";
+  const message=document.getElementById("greeting");
+  if(message)message.title=rememberLabel.textContent;
+}
+device.then(store=>{if(!store)memoryOnly()});
 const sessionStore={
-  getItem(key){return persistent?localStorage.getItem(key):temporary.get(key)??null},
-  setItem(key,value){
-    if(persistent) localStorage.setItem(key,value);
-    else temporary.set(key,value);
+  async getItem(key){
+    if(persistent){
+      try{return await (await device)?.getItem(key)??null}catch{memoryOnly()}
+    }
+    return temporary.get(key)??null;
   },
-  removeItem(key){
+  async setItem(key,value){
+    if(persistent){
+      try{
+        const store=await device;
+        if(store)return await store.setItem(key,value);
+      }catch{}
+      memoryOnly();
+    }
+    temporary.set(key,value);
+  },
+  async removeItem(key){
     temporary.delete(key);
-    if(persistent) localStorage.removeItem(key);
+    if(persistent)await (await device)?.removeItem(key);
   }
 };
-function chooseStorage(){
-  if(remember.checked){
-    localStorage.setItem(sessionKey+"-check","1");
-    localStorage.removeItem(sessionKey+"-check");
-  }
-  persistent=remember.checked;
+async function chooseStorage(){
+  const store=await device;
+  persistent=remember.checked && !!store;
+  if(!persistent && store && !passwordSetup)await store.removeItem(sessionKey);
 }
 const db = supabase.createClient("https://whjgmfobegiflwygwija.supabase.co","sb_publishable_7Q4ygYIQQlGA05JjAyK3Xw_xjvHaG6X",{
   auth:{persistSession:true, storage:sessionStore, storageKey:sessionKey, autoRefreshToken:true, detectSessionInUrl:true}
@@ -119,13 +167,13 @@ byId("login-form").onsubmit=async e=>{
   e.preventDefault();
   byId("login-error").textContent="Signing in…";
   try{
-    chooseStorage();
+    await chooseStorage();
     const {data,error}=await db.auth.signInWithPassword({email:byId("login-username").value.trim(),password:byId("login-password").value});
     if(error) throw error;
     await start(data.user);
   }catch(err){byId("login-error").textContent=err.message}
 };
-byId("logout-btn").onclick=async()=>{if(window.flushAdvances && !(await window.flushAdvances()) && !confirm("Unsaved daily advances will be lost. Sign out anyway?"))return;try{await db.auth.signOut({scope:"local"})}finally{try{sessionStore.removeItem(sessionKey)}finally{location.replace(location.pathname)}}};
+byId("logout-btn").onclick=async()=>{if(window.flushAdvances && !(await window.flushAdvances()) && !confirm("Unsaved daily advances will be lost. Sign out anyway?"))return;try{await db.auth.signOut({scope:"local"})}finally{try{await sessionStore.removeItem(sessionKey)}finally{location.replace(location.pathname)}}};
 async function initializeSession(){
   try{
     const {data,error}=await db.auth.getSession();
@@ -148,8 +196,8 @@ async function initializeSession(){
         const result=await db.auth.updateUser({password:byId("login-password").value});
         if(result.error) throw result.error;
         const saved=temporary.get(sessionKey);
-        chooseStorage();
-        if(persistent && saved) sessionStore.setItem(sessionKey,saved);
+        await chooseStorage();
+        if(persistent && saved) await sessionStore.setItem(sessionKey,saved);
         await start(result.data.user);
       }catch(err){byId("login-error").textContent=err.message}
     };
