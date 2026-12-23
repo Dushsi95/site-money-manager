@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petty Cash Summary &amp; Settlement Manager</title>
+  <link rel="stylesheet" href="petty.css" />
+</head>
+<body>
+  <button id="sync" class="btn no-print">Loading…</button><div class="app-shell" hidden>
+    <!-- Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-badge">PC</div>
+        <div>
+          <h1>Petty Cash Summary</h1>
+          <p class="subtitle">Submission, partial reimbursement &amp; Head Office (H/O) settlement ledger</p>
+        </div>
+      </div>
+      <div class="topbar-actions no-print">
+        <button id="btnExportCsv" class="btn btn-secondary" title="Export ledger to CSV">Export CSV</button>
+        <button id="btnPrint" class="btn btn-secondary" title="Print summary ledger">Print</button>
+        <div class="dropdown">
+          <button id="btnDataMenu" class="btn btn-secondary" type="button">Data &#9662;</button>
+          <div id="dataMenu" class="dropdown-menu hidden">
+            <button id="btnExportJson" type="button">Backup JSON</button>
+            <label class="dropdown-file">
+              Restore JSON
+              <input id="inputImportJson" type="file" accept=".json,application/json" hidden />
+            </label>
+            <hr />
+            <button id="btnClearAll" type="button" class="danger-text">Clear All Entries</button>
+          </div>
+        </div>
+        <button id="btnNewEntry" class="btn btn-primary">+ New Entry</button>
+      </div>
+    </header>
+
+    <!-- Dashboard KPIs -->
+    <section class="dashboard-grid" aria-label="Dashboard Summary">
+      <article class="kpi-card kpi-pending">
+        <div class="kpi-label">Pending Balance (Owed by H/O)</div>
+        <div class="kpi-value" id="kpiPendingBalance">LKR 0.00</div>
+        <div class="kpi-meta"><span id="kpiPendingCount">0</span> pending entries</div>
+      </article>
+      <article class="kpi-card kpi-available" id="kpiAvailableCard">
+        <div class="kpi-label">Available Petty Cash</div>
+        <div class="kpi-value" id="kpiAvailableCash">LKR 50,000.00</div>
+        <div class="kpi-meta">
+          Initial Float: <strong id="kpiFloatAmount">LKR 50,000.00</strong> &minus; Pending Balance
+          <button id="btnEditFloat" class="btn-link no-print" type="button" title="Change initial petty cash float">Edit</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Toolbar: Filters, Search & Batch Actions -->
+    <section class="toolbar no-print">
+      <div class="filter-tabs" role="tablist" aria-label="Filter by status">
+        <button class="tab active" data-filter="all" role="tab" aria-selected="true">
+          All <span class="tab-count" id="countAll">0</span>
+        </button>
+        <button class="tab tab-unreceived" data-filter="unreceived" role="tab" aria-selected="false">
+          0 Received <span class="tab-count" id="countUnreceived">0</span>
+        </button>
+        <button class="tab tab-pending" data-filter="pending" role="tab" aria-selected="false">
+          Pending <span class="tab-count" id="countPending">0</span>
+        </button>
+        <button class="tab tab-settled" data-filter="settled" role="tab" aria-selected="false">
+          Settled <span class="tab-count" id="countSettled">0</span>
+        </button>
+      </div>
+
+      <div class="toolbar-controls">
+        <input id="searchInput" type="search" placeholder="Search Entry No, Date, Remark..." aria-label="Search entries" />
+        <div class="date-range">
+          <label>From <input id="dateFrom" type="date" /></label>
+          <label>To <input id="dateTo" type="date" /></label>
+          <button id="btnClearFilters" class="btn btn-ghost" type="button" title="Reset filters">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Batch Settlement Floating/Sticky Bar -->
+    <section id="batchBar" class="batch-bar hidden no-print" aria-live="polite">
+      <div class="batch-bar-info">
+        <strong><span id="selectedCount">0</span> pending</strong> selected
+        &bull; Total Balance: <strong id="selectedTotalBalance">0.00</strong>
+      </div>
+      <div class="batch-bar-actions">
+        <button id="btnClearSelection" class="btn btn-secondary btn-sm" type="button">Clear Selection</button>
+        <button id="btnBatchSettle" class="btn btn-success btn-sm" type="button">Batch Settle Selected</button>
+      </div>
+    </section>
+
+    <!-- Ledger Table -->
+    <section class="panel table-panel">
+      <div class="table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th class="col-check no-print">
+                <input id="selectAllPending" type="checkbox" title="Select all visible pending entries" aria-label="Select all visible pending entries" />
+              </th>
+              <th class="col-entry sortable" data-sort="entryNo">Entry No <span class="sort-ind"></span></th>
+              <th class="col-date sortable" data-sort="date">Date <span class="sort-ind"></span></th>
+              <th class="col-num sortable" data-sort="submitAmount">Submit Amount <span class="sort-ind"></span></th>
+              <th class="col-num sortable" data-sort="receivedAmount">Received Amount <span class="sort-ind"></span></th>
+              <th class="col-num sortable" data-sort="balance">Balance Amount <span class="sort-ind"></span></th>
+              <th class="col-status">Status</th>
+              <th class="col-remark">Remark</th>
+              <th class="col-actions no-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+          <tfoot>
+            <tr class="totals-row">
+              <td class="no-print"></td>
+              <td colspan="2"><strong>Visible Totals (<span id="visibleCount">0</span>)</strong></td>
+              <td class="col-num"><strong id="footSubmit">0.00</strong></td>
+              <td class="col-num"><strong id="footReceived">0.00</strong></td>
+              <td class="col-num"><strong id="footBalance">0.00</strong></td>
+              <td colspan="3"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal: Add / Edit Entry -->
+  <div id="entryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="entryModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="entryModalTitle">New Petty Cash Entry</h3>
+        <button class="modal-close" data-close="entryModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="entryForm" novalidate>
+        <input type="hidden" id="editingId" />
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="entryNo">Entry No *</label>
+            <input id="entryNo" type="text" required placeholder="e.g. 16" />
+          </div>
+          <div class="form-field">
+            <label for="entryDate">Date *</label>
+            <input id="entryDate" type="date" required />
+          </div>
+          <div class="form-field">
+            <label for="submitAmount">Submit Amount *</label>
+            <input id="submitAmount" type="number" step="0.01" min="0.01" required placeholder="0.00" />
+          </div>
+          <div class="form-field">
+            <label for="receivedAmount">Received Amount (Partial on Submit) *</label>
+            <input id="receivedAmount" type="number" step="0.01" min="0" required placeholder="0.00" />
+            <small class="hint">Cannot exceed Submit Amount</small>
+          </div>
+        </div>
+
+        <div class="balance-preview">
+          <span>Calculated Balance Amount:</span>
+          <strong id="previewBalance">0.00</strong>
+        </div>
+
+        <div id="entryError" class="form-error hidden" role="alert"></div>
+
+        <div class="form-field">
+          <label for="entryRemark">Remark (Optional)</label>
+          <input id="entryRemark" type="text" placeholder="Optional note before settlement" />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="entryModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveEntry">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Single or Batch Settlement -->
+  <div id="settleModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settleModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="settleModalTitle">Settle Petty Cash Balance</h3>
+        <button class="modal-close" data-close="settleModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="settleForm" novalidate>
+        <div class="settle-summary">
+          <div class="settle-row">
+            <span>Entries to Settle:</span>
+            <strong id="settleEntryList">-</strong>
+          </div>
+          <div class="settle-row">
+            <span>Total Balance Received from H/O:</span>
+            <strong id="settleTotalAmount" class="amount-highlight">0.00</strong>
+          </div>
+          <div id="settleBreakdown" class="settle-breakdown"></div>
+        </div>
+
+        <div class="form-field">
+          <label for="settleDate">Settlement Date *</label>
+          <input id="settleDate" type="date" required />
+        </div>
+
+        <div class="form-field">
+          <label for="settleRemark">Settlement Remark *</label>
+          <input id="settleRemark" type="text" required placeholder="e.g. Received Balance from H/O 23/12/2026" />
+        </div>
+
+        <div id="settleError" class="form-error hidden" role="alert"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="settleModal">Cancel</button>
+          <button type="submit" class="btn btn-success">Confirm Settlement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
+
+  <script src="petty.js"></script>
+</body>
+</html>

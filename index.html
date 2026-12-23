@@ -6,7 +6,7 @@
   <title>Site Manager · v2</title>
   <link rel="stylesheet" href="./styles.css?v=5" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-</head>
+<style>#petty-frame{width:100%;border:0;height:calc(100dvh - 100px)}@media(min-width:1100px){.module-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:740px){.phone-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.phone-tabs button{font-size:10px;padding-inline:0}#petty-frame{height:calc(100dvh - 155px)}#page-petty{margin-inline:-8px}}</style></head>
 <body>
   <!-- Login Overlay -->
   <div id="login-screen" class="login-screen">
@@ -37,14 +37,14 @@
           <button class="nav-btn" data-page="ledger">Money Ledger</button>
         </div>
         <button class="nav-btn" data-page="advance">Daily Advance</button>
-        <button class="nav-btn" data-page="workers">Worker Management</button>
+        <button class="nav-btn" data-page="workers">Worker Management</button><button class="nav-btn" data-page="petty">Petty Cash</button>
         <div class="nav-label">Account</div>
         <button class="nav-btn" data-page="settings">Settings</button>
       </nav>
       <div class="sidebar-footer">
         <div class="cash-pill" id="sidebar-cash">Cash: Rs. 0.00</div>
       </div>
-    <button class="module-nav android-open" onclick="openExternalSite()">Open in browser</button></aside><button class="drawer-shade" aria-label="Close menu" onclick="byId('sidebar').classList.remove('open')"></button><nav class="phone-tabs" aria-label="Quick navigation"><button data-tab="home" onclick="switchPage('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-7H9v7H3Z"/></svg>Home</button><button data-tab="dashboard" onclick="switchPage('dashboard')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h17v14H3ZM3 6l14-3v3M20 11h-6v4h6"/></svg>Money</button><button data-tab="advance" onclick="switchPage('advance')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M9 15h6M12 12v6"/></svg>Advance</button><button data-tab="workers" onclick="switchPage('workers')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a6 6 0 0 1 12 0v2M16 4q7 3 0 7M17 14q5 1 5 7"/></svg>Workers</button><button data-tab="settings" onclick="switchPage('settings')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h4m4 0h10M8 4h4v4H8ZM14 10h4v4h-4ZM7 16h4v4H7Z"/></svg>Settings</button></nav>
+    <button class="module-nav android-open" onclick="openExternalSite()">Open in browser</button></aside><button class="drawer-shade" aria-label="Close menu" onclick="byId('sidebar').classList.remove('open')"></button><nav class="phone-tabs" aria-label="Quick navigation"><button data-tab="home" onclick="switchPage('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-7H9v7H3Z"/></svg>Home</button><button data-tab="dashboard" onclick="switchPage('dashboard')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h17v14H3ZM3 6l14-3v3M20 11h-6v4h6"/></svg>Money</button><button data-tab="advance" onclick="switchPage('advance')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M9 15h6M12 12v6"/></svg>Advance</button><button data-tab="workers" onclick="switchPage('workers')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a6 6 0 0 1 12 0v2M16 4q7 3 0 7M17 14q5 1 5 7"/></svg>Workers</button><button data-tab="petty" onclick="switchPage('petty')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2ZM5 12h1m12 0h1"/><circle cx="12" cy="12" r="3"/></svg>Cash</button><button data-tab="settings" onclick="switchPage('settings')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h4m4 0h10M8 4h4v4H8ZM14 10h4v4h-4ZM7 16h4v4H7Z"/></svg>Settings</button></nav>
 
     <!-- Main Content -->
     <div class="main-area">
@@ -77,10 +77,10 @@
             <button class="module-card" onclick="switchPage('workers')">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7M18 14q4 1 4 7"/></svg>
               <strong>Worker Management</strong><span>Names, categories and contact details</span><b>Open directory →</b>
-            </button>
+            </button><button class="module-card" onclick="switchPage('petty')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2ZM5 12h1m12 0h1"/><circle cx="12" cy="12" r="3"/></svg><strong>Petty Cash</strong><span>Submissions, reimbursements and settlements</span><b>Open ledger →</b></button>
           </div>
         </section>
-        <section class="page" id="page-workers">
+        <section class="page" id="page-petty"><iframe id="petty-frame" title="Petty Cash"></iframe></section><section class="page" id="page-workers">
           <div class="card">
             <div class="row-between"><h3>Worker directory</h3><button class="btn btn-primary" onclick="editWorker()">+ Add worker</button></div>
             <p class="muted">Workers are available in Daily Advance and Money Manager → Borrowers.</p>
@@ -257,7 +257,7 @@
         <!-- Settings Page -->
         <section id="page-settings" class="page">
           <div id="team-admin" class="card hidden">
-            <h3>Users</h3><p class="muted">Members can view and edit the shared ledger, worker directory and daily advance sheets. Only the administrator can invite users.</p>
+            <h3>Users</h3><p class="muted">Members can view and edit the shared ledger, worker directory daily advance sheets and petty cash. Only the administrator can invite users.</p>
             <form id="invite-form" class="form-stack">
               <label>Full name<input id="invite-name" required maxlength="60" autocomplete="off"></label>
               <label>Email address<input type="email" id="invite-email" required maxlength="254" autocomplete="off"></label>
@@ -785,6 +785,6 @@
   <!-- Floating Toast -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./ledger.js?v=5"></script><script src="./cloud.js?v=5"></script><script src="./advance.js?v=5"></script><script src="./workers.js?v=5"></script><script src="./app.js?v=5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./ledger.js?v=5"></script><script src="./cloud.js?v=5"></script><script src="./advance.js?v=5"></script><script src="./workers.js?v=5"></script><script src="./app.js?v=6"></script>
 </body>
 </html>

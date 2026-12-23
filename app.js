@@ -54,7 +54,9 @@ document.getElementById("menu-toggle").addEventListener("click", () => {
   document.getElementById("sidebar").classList.toggle("open");
 });
 
+window.pettyDatabase=()=>db;
 function switchPage(page) {
+  if(page==="petty"&&!byId("petty-frame").getAttribute("src"))byId("petty-frame").src="./petty.html";
   if(typeof window.scrollTo==="function")window.scrollTo(0,0);
   const activeTab=["loans","borrowers","ledger"].includes(page)?"dashboard":page;
   document.querySelectorAll(".phone-tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===activeTab?"page":"false"));
@@ -68,7 +70,7 @@ function switchPage(page) {
   document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${page}`));
   const titles = {
-    home:"Home", workers:"Worker Management", advance:"Daily Advance", dashboard:"Money Manager",
+    home:"Home",petty:"Petty Cash", workers:"Worker Management", advance:"Daily Advance", dashboard:"Money Manager",
     borrowers: "Borrowers",
     loans: "Loans & Repayments",
     ledger: "Money Ledger",
