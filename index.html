@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <script>
+    // Keep the MIT Android WebViewer at one scale to suppress its zoom overlay.
+    if (typeof window.AppInventor?.getWebViewString === "function" && /Android/i.test(navigator.userAgent)) {
+      document.querySelector('meta[name="viewport"]').content += ", minimum-scale=1, maximum-scale=1, user-scalable=no";
+    }
+  </script>
   <title>Site Manager · v2</title>
   <link rel="icon" type="image/png" sizes="512x512" href="./SiteManagerIcon.png">
   <link rel="apple-touch-icon" href="./SiteManagerIcon.png">
