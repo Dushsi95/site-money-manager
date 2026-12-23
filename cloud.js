@@ -83,6 +83,7 @@ async function api(url,options={}){
     &&matches("borrower_id",x.borrower_id)&&[x.name,x.phone,x.role,x.borrower_name,x.notes,x.id].join(" ").toLowerCase().includes((q.get("search")||"").toLowerCase()));
 }
 async function downloadCsv(key){
+  if(browserExport())return;
   const list=await api("/api/"+key);
   if(!list.length) return showToast("No entries to export.");
   const columns=Object.keys(list[0]);

@@ -250,9 +250,9 @@ function mountAdvances(root,row){
         tr.innerHTML = `
           <td style="text-align:center; font-weight:600; color:#475569;">${String(rIdx + 1).padStart(2, '0')}</td>
           <td><input type="text" class="cell-input" ${row.workerId?'readonly title="Linked worker"':""} value="${escapeAttr(row.name)}" placeholder="Name" data-s="${sIdx}" data-r="${rIdx}" data-f="name"></td>
-          <td><input type="text" class="cell-input cell-num" value="${escapeAttr(row.adv)}" placeholder="0.00" data-s="${sIdx}" data-r="${rIdx}" data-f="adv"></td>
-          <td><input type="text" class="cell-input cell-center" value="${escapeAttr(row.on)}" placeholder="08.00" data-s="${sIdx}" data-r="${rIdx}" data-f="on"></td>
-          <td><input type="text" class="cell-input cell-center" value="${escapeAttr(row.off)}" placeholder="17.00" data-s="${sIdx}" data-r="${rIdx}" data-f="off"></td>
+          <td><input type="text" inputmode="decimal" aria-label="Advance" class="cell-input cell-num" value="${escapeAttr(row.adv)}" placeholder="0.00" data-s="${sIdx}" data-r="${rIdx}" data-f="adv"></td>
+          <td><input type="text" inputmode="decimal" class="cell-input cell-center" value="${escapeAttr(row.on)}" placeholder="08.00" data-s="${sIdx}" data-r="${rIdx}" data-f="on"></td>
+          <td><input type="text" inputmode="decimal" class="cell-input cell-center" value="${escapeAttr(row.off)}" placeholder="17.00" data-s="${sIdx}" data-r="${rIdx}" data-f="off"></td>
           <td><input type="text" class="cell-input" value="${escapeAttr(row.rem)}" placeholder="Remark" data-s="${sIdx}" data-r="${rIdx}" data-f="rem"></td>
           <td style="text-align:center;"><button type="button" class="btn-danger-ghost" data-del-row="${sIdx}:${rIdx}" title="Remove person">✕</button></td>
         `;
@@ -728,6 +728,7 @@ function mountAdvances(root,row){
 
   root.getElementById('btnDownloadPdf').addEventListener('click', () => {
     const sheet = currentSheet();
+    if(typeof browserExport==="function" && browserExport())return;
     const pdfBytes = generatePdfBytes(sheet);
     const blob = new Blob([pdfBytes], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);

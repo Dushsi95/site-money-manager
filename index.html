@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Site Manager · v2</title>
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -44,13 +44,13 @@
       <div class="sidebar-footer">
         <div class="cash-pill" id="sidebar-cash">Cash: Rs. 0.00</div>
       </div>
-    </aside>
+    <button class="module-nav android-open" onclick="openExternalSite()">Open in browser</button></aside><button class="drawer-shade" aria-label="Close menu" onclick="byId('sidebar').classList.remove('open')"></button><nav class="phone-tabs" aria-label="Quick navigation"><button data-tab="home" onclick="switchPage('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-7H9v7H3Z"/></svg>Home</button><button data-tab="dashboard" onclick="switchPage('dashboard')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h17v14H3ZM3 6l14-3v3M20 11h-6v4h6"/></svg>Money</button><button data-tab="advance" onclick="switchPage('advance')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18M9 15h6M12 12v6"/></svg>Advance</button><button data-tab="workers" onclick="switchPage('workers')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a6 6 0 0 1 12 0v2M16 4q7 3 0 7M17 14q5 1 5 7"/></svg>Workers</button><button data-tab="settings" onclick="switchPage('settings')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h4m4 0h10M8 4h4v4H8ZM14 10h4v4h-4ZM7 16h4v4H7Z"/></svg>Settings</button></nav>
 
     <!-- Main Content -->
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <button id="menu-toggle" class="btn icon-btn">☰</button>
+          <button aria-label="Menu" id="menu-toggle" class="btn icon-btn">☰</button>
           <span id="page-title" class="topbar-title">Home</span>
         </div>
         <div class="topbar-right">
@@ -632,6 +632,38 @@
  .sheet-table{min-width:850px}
  .table-wrap{overflow-x:auto}
  @media(max-width:700px){.sheet-toolbar,.topbar-actions{flex-wrap:wrap}.meta-grid,.kpi-row{grid-template-columns:1fr 1fr}.field:first-child{grid-column:1/-1}.field{min-width:0}.field input{max-width:100%}}
+@media(max-width:740px){
+ .app-shell,.sheet-card,.table-wrap,.panel,.kpi,.field{min-width:0;max-width:100%}
+ .topbar,.panel,.sheet-toolbar,.kpi{padding:12px}
+ .brand h1{font-size:16px}.brand p{font-size:12px}
+ .topbar-actions,.sheet-toolbar,.sheet-toolbar>div,.section-hdr-inner{flex-wrap:wrap;gap:6px;width:100%}
+ .btn,.btn-sm,.btn-danger-ghost,.date-chip{min-height:44px;font-size:13px}
+ .btn-danger-ghost{min-width:40px}
+ .topbar-actions .btn,.sheet-toolbar .btn{flex:1 1 auto;justify-content:center}
+ .field input,.section-name-input,.cell-input{font-size:16px!important;min-height:44px;min-width:0;width:100%;max-width:100%}
+ .meta-grid,.kpi-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .field:first-child{grid-column:1/-1}.kpi-val{font-size:17px;overflow-wrap:anywhere}
+ .history-bar,.history-chips{flex-wrap:wrap}.history-chips{max-width:100%}
+ table.sheet-table,table.sheet-table tbody{display:block;min-width:0;width:100%}
+ table.sheet-table thead{display:none}
+ table.sheet-table tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:12px;border-bottom:1px solid var(--border)}
+ table.sheet-table td{display:block;border:0;padding:0;white-space:normal;grid-column:span 2;min-width:0}
+ table.sheet-table td[colspan]{grid-column:1/-1}
+ table.sheet-table tr:not(.sec-total-row) td:first-child:not([colspan]){display:none}
+ table.sheet-table tr:not(.sec-total-row) td:nth-child(2){grid-column:1/6;grid-row:1}
+ table.sheet-table td:nth-child(7){grid-column:6;grid-row:1}
+ table.sheet-table td:nth-child(6){grid-column:1/-1}
+ table.sheet-table tr:not(.sec-total-row) td:nth-child(3):before{content:'Advance'}
+ table.sheet-table tr:not(.sec-total-row) td:nth-child(4):before{content:'On'}
+ table.sheet-table tr:not(.sec-total-row) td:nth-child(5):before{content:'Off'}
+ table.sheet-table td:before{color:var(--text-muted);font-size:12px}
+ table.sheet-table .cell-input{border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--surface);color:var(--text)}
+ .section-hdr-inner{display:flex}.section-name-input{flex:1 1 150px}
+ table.sheet-table tr.sec-total-row{display:flex;justify-content:space-between}
+ table.sheet-table tr.sec-total-row td:empty{display:none}
+ .grand-total-bar{flex-wrap:wrap;gap:6px;font-size:15px}
+}
+@media(max-width:390px){.meta-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 
@@ -745,6 +777,6 @@
   <!-- Floating Toast -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./ledger.js?v=4"></script><script src="./cloud.js?v=4"></script><script src="./advance.js?v=4"></script><script src="./workers.js?v=4"></script><script src="./app.js?v=4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./ledger.js?v=5"></script><script src="./cloud.js?v=5"></script><script src="./advance.js?v=5"></script><script src="./workers.js?v=5"></script><script src="./app.js?v=5"></script>
 </body>
 </html>

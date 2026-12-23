@@ -55,6 +55,9 @@ document.getElementById("menu-toggle").addEventListener("click", () => {
 });
 
 function switchPage(page) {
+  if(typeof window.scrollTo==="function")window.scrollTo(0,0);
+  const activeTab=["loans","borrowers","ledger"].includes(page)?"dashboard":page;
+  document.querySelectorAll(".phone-tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===activeTab?"page":"false"));
   if(page==="workers")loadWorkers();
   if(page==="advance") openAdvances();
   const money=["dashboard","borrowers","loans","ledger"].includes(page);
@@ -235,6 +238,7 @@ async function loadBorrowers() {
 }
 
 async function selectBorrower(id) {
+  if(window.matchMedia?.("(max-width:740px)").matches)byId("borrower-detail").scrollIntoView({behavior:"smooth"});
   state.selectedBorrowerId = id;
   const b = state.borrowers.find((x) => x.id === id);
   if (!b) return;
@@ -592,4 +596,19 @@ byId("invite-form").onsubmit=async event=>{
   }catch(err){result.textContent=err.message}
   finally{button.disabled=false}
 };
+
+function openExternalSite(){
+  if(window.AppInventor)window.AppInventor.setWebViewString("browser-"+Date.now());
+}
+function browserExport(){
+  if(!window.AppInventor)return false;
+  if(confirm("Open Site Manager in your browser to download files? Sign in there and select the same report."))openExternalSite();
+  return true;
+}
+window.siteBack=()=>{
+  if(!byId("modal-backdrop").classList.contains("hidden"))closeModal();
+  else if(byId("sidebar").classList.contains("open"))byId("sidebar").classList.remove("open");
+  else if(!byId("app-shell").classList.contains("hidden"))switchPage("home");
+};
+if(window.AppInventor)document.body.classList.add("android-shell");
 initializeSession();
